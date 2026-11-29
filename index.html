@@ -1108,5 +1108,20 @@ $('viewersBtn').onclick=()=>{
   draw(); $('modal').classList.add('show');
 };
 </script>
+<script>
+// keep the films scroll area ending exactly where the filter panel ends (desktop)
+(function(){
+  const fit=()=>{
+    const w=document.querySelector('#results .gridwrap, #results .tablewrap'), p=document.getElementById('panel');
+    if(!w||!p) return;
+    if(innerWidth<=880){ w.style.maxHeight=''; return; }
+    const h=Math.round(p.getBoundingClientRect().bottom - w.getBoundingClientRect().top);
+    w.style.maxHeight=Math.max(360,h)+'px';
+  };
+  new MutationObserver(fit).observe(document.getElementById('results'),{childList:true});
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('panel'));
+  addEventListener('resize',fit); addEventListener('load',fit); fit();
+})();
+</script>
 </body>
 </html>
