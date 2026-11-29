@@ -780,6 +780,9 @@ function bindRelax(opts){
 }
 function render(){
   updateChips();
+  // remember the scroll position so a data refresh (e.g. marking a film as seen) doesn't jump back to the top
+  const _ow=document.querySelector('#results .gridwrap, #results .tablewrap'), _st=_ow?_ow.scrollTop:0;
+  const _key=JSON.stringify([Object.entries(S).map(([k,v])=>[k,v instanceof Set?[...v].sort():v]),query,whoSel,whoMode,view,onlyWish,onlyExtras,sortBy]);
   current = FILMS.filter(f=>match(f)).sort(SORTS[sortBy]);
   if(onlyWish && watchOK) current.sort(wishSort);
   const visibleN=current.filter(f=>!f.hidden).length;
@@ -796,6 +799,8 @@ function render(){
   } else {
     $('results').innerHTML=relaxHTML(relax)+`<div class="gridwrap"><div class="grid ${size<130?'compact':''} ${size<95?'tiny':''}">${current.map(cardHTML).join('')}</div></div>`;
   }
+  if(_key===render._key){ const _nw=document.querySelector('#results .gridwrap, #results .tablewrap'); if(_nw){ if(window.fitGrid) fitGrid(); _nw.scrollTop=_st; } }
+  render._key=_key;
   bindRelax(relax);
   const wishMode = onlyWish && watchOK;
   $('panel').classList.toggle('paused',wishMode);
@@ -1120,6 +1125,7 @@ $('viewersBtn').onclick=()=>{
   };
   new MutationObserver(fit).observe(document.getElementById('results'),{childList:true});
   if(window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('panel'));
+  window.fitGrid=fit;
   addEventListener('resize',fit); addEventListener('load',fit); fit();
 })();
 </script>
