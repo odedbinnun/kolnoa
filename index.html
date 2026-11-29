@@ -599,7 +599,7 @@ function match(f, skip){
   if(!wishMode){
   for(const k of KEYS){
     if(k===skip || !S[k].size) continue;
-    if(k==='a'){ if(![...S.a].every(x=>f.a.includes(x))) return false; continue; }
+    if(k==='a'||k==='m'){ if(![...S[k]].every(x=>val(f,k).includes(x))) return false; continue; }   // audiences and moods: every choice must match
     if(!val(f,k).some(x=>S[k].has(x))) return false;
   }
   if(f.y<S.y0||f.y>S.y1) return false;
@@ -621,7 +621,7 @@ const SORTS={
 };
 
 /* grey out options that would give zero results */
-function hasVal(f,k,set){ return k==='a' ? [...set].every(x=>f.a.includes(x)) : val(f,k).some(x=>set.has(x)); }
+function hasVal(f,k,set){ return (k==='a'||k==='m') ? [...set].every(x=>val(f,k).includes(x)) : val(f,k).some(x=>set.has(x)); }
 function updateChips(){
   const pools={};
   for(const k of KEYS) pools[k]=FILMS.filter(f=>match(f,k));
@@ -754,7 +754,7 @@ function relaxOptions(){
   const tryIt=(label,apply,undo)=>{ apply(); const n=cnt(); undo(); if(n>now) out.push({label,n,apply}); };
   for(const k of KEYS){
     if(!S[k].size) continue;
-    if(k==='a'){ for(const v of [...S.a]) tryIt(labelFor(k,v),()=>S.a.delete(v),()=>S.a.add(v)); continue; }
+    if(k==='a'||k==='m'){ for(const v of [...S[k]]) tryIt(labelFor(k,v),()=>S[k].delete(v),()=>S[k].add(v)); continue; }
     const saved=[...S[k]];
     tryIt(saved.map(v=>labelFor(k,v)).join(' / '),()=>S[k].clear(),()=>saved.forEach(v=>S[k].add(v)));
   }
