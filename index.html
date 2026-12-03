@@ -536,7 +536,6 @@ function chipGroup(key, items, cls=''){
 $('panel').innerHTML = `
   <div class="paused-note">מוצגת רשימת הצפייה — הבחירות כאן מושהות. לחיצה על "🍿 רשימת צפייה" מחזירה אותן, ו"אפס" מאפס הכול.</div>
   <div class="panel-top"><span>הבחירות שלך</span><button class="btn small reset-btn" id="reset"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 3.5v5h5"/></svg>אפס</button></div>
-  <div class="step"><h2>צופים צעירים?</h2><p class="hint">בלי בחירה — מוצגים כל הסרטים</p>${chipGroup('a',RATINGS)}</div>
   <div class="step">
     <div class="pgrid">
       <h3 class="ph ph-m">באיזה מצב רוח אתה?</h3>
@@ -547,7 +546,7 @@ $('panel').innerHTML = `
     </div>
   </div>
   <div class="step"><h2>גבולות גזרה</h2>
-    <div class="group-label">סוג</div>${chipGroup('f',FORMATS)}
+    <div class="group-label">גיל</div>${chipGroup('a',RATINGS)}<div class="group-label">סוג</div>${chipGroup('f',FORMATS)}
     <div class="group-label">תכנים</div>${chipGroup('h',HARD)}
     <div class="group-label">סגנון</div>${chipGroup('s',STYLES)}
     <div class="group-label">שנת יציאה</div>
@@ -1151,8 +1150,8 @@ $('viewersBtn').onclick=()=>{
   if(!step||!tools) return;
   const bar=document.createElement('div'); bar.id='fbar'; bar.className='filters';
   tools.after(bar);
-  const NAMES={'סוג':'f','תכנים':'h','סגנון':'s','שנת יציאה':'y','אורך מקסימלי':'d','שפה':'l'};
-  const SHORT={f:'סוג',h:'תכנים',s:'סגנון',y:'שנים',d:'אורך',l:'שפה'};
+  const NAMES={'גיל':'a','סוג':'f','תכנים':'h','סגנון':'s','שנת יציאה':'y','אורך מקסימלי':'d','שפה':'l'};
+  const SHORT={a:'גיל',f:'סוג',h:'תכנים',s:'סגנון',y:'שנים',d:'אורך',l:'שפה'};
   const groups=[]; let cur=null;
   [...step.children].forEach(el=>{
     if(el.tagName==='H2') return;
@@ -1169,7 +1168,7 @@ $('viewersBtn').onclick=()=>{
     b.addEventListener('click',e=>{ e.stopPropagation(); const willOpen=pop.hidden; closeAll(); if(willOpen){ pop.hidden=false; b.classList.add('open'); place(b,pop); } });
   });
   const clr=document.createElement('button'); clr.type='button'; clr.className='fclear'; clr.textContent='ניקוי'; clr.hidden=true;
-  clr.onclick=()=>{ ['f','h','s','l'].forEach(k=>S[k].clear()); $('y0').value=YMIN; $('y1').value=YMAX; $('dmax').value=DMAX; syncRanges(); closeAll(); render(); };
+  clr.onclick=()=>{ ['a','f','h','s','l'].forEach(k=>S[k].clear()); $('y0').value=YMIN; $('y1').value=YMAX; $('dmax').value=DMAX; syncRanges(); closeAll(); render(); };
   bar.appendChild(clr);
   step.remove();
   function place(b,pop){
