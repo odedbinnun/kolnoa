@@ -1193,7 +1193,7 @@ $('viewersBtn').onclick=()=>{
     }
     clr.hidden=!any;
   }
-  bar.addEventListener('input',()=>setTimeout(update)); bar.addEventListener('change',()=>setTimeout(update));
+  bar.addEventListener('input',()=>setTimeout(update)); bar.addEventListener('change',()=>setTimeout(update)); bar.addEventListener('click',e=>{ if(e.target.closest('.fpop .chip')) setTimeout(closeAll,150); });   // a chip choice closes its panel
   const _render=render; render=function(){ const r=_render.apply(this,arguments); try{update();}catch(e){} return r; };
   update();
 })();
