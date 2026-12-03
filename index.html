@@ -1120,7 +1120,7 @@ $('viewersBtn').onclick=()=>{
     const w=document.querySelector('#results .gridwrap, #results .tablewrap'), p=document.getElementById('panel');
     if(!w||!p) return;
     if(innerWidth<=880){ w.style.maxHeight=''; return; }
-    const h=Math.round(Math.max(p.getBoundingClientRect().bottom, innerHeight-16) - w.getBoundingClientRect().top);
+    const pb=parseFloat(getComputedStyle(document.querySelector('.wrap')).paddingBottom)||0; const h=Math.floor(Math.max(p.getBoundingClientRect().bottom, innerHeight-pb-2) - w.getBoundingClientRect().top);   // fill the window without making the page itself scroll
     w.style.maxHeight=Math.max(360,h)+'px';
   };
   new MutationObserver(fit).observe(document.getElementById('results'),{childList:true});
