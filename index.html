@@ -1198,5 +1198,28 @@ $('viewersBtn').onclick=()=>{
   update();
 })();
 </script>
+<style>
+@media (min-width:881px){
+  /* the page itself scrolls: no inner scroll box for the films */
+  #results .gridwrap{max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important}
+  #results .tablewrap{max-height:none!important}
+  aside#panel{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}
+  .stickbar{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:12px;margin-top:-12px;box-shadow:0 10px 14px -10px rgba(0,0,0,.6)}
+}
+</style>
+<script>
+// whole-page scrolling: toolbar + filter row stay pinned at the top, the list goes back to the top when the filters change
+(function(){
+  const tools=document.querySelector('main .tools'); if(!tools) return;
+  const stick=document.createElement('div'); stick.className='stickbar';
+  tools.before(stick); stick.appendChild(tools); const fb=document.getElementById('fbar'); if(fb) stick.appendChild(fb);
+  window.fitGrid=null;
+  const prev=render;
+  const W=function(){ const before=W._key; const r=prev.apply(this,arguments);
+    if(before!==undefined && before!==W._key && innerWidth>880){ const a=document.querySelector('main .bar')||stick; const top=Math.round(a.getBoundingClientRect().bottom+scrollY); if(scrollY>top) window.scrollTo(0,top); }
+    return r; };
+  render=W; W._key=prev._key;
+})();
+</script>
 </body>
 </html>
