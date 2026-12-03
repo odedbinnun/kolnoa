@@ -483,7 +483,7 @@ const MOODS = [
 ];
 const normMoods=a=>[...new Set((a||[]).map(x=>x==='M'?'S':x).filter(x=>x!=='O'))];
 const AGES = [['k','ילדים'],['t','נוער'],['a','מבוגרים']];
-const AR = {k:0,t:1,a:2}, AL = Object.fromEntries(AGES);
+const AR = {k:0,t:1,a:2}, AL = Object.fromEntries(AGES); const RATINGS=[['k','ילדים'],['t','נוער']], RL=Object.fromEntries(RATINGS); const okAge=(f,v)=> v==='k' ? f.a.includes('k') : v==='t' ? (f.a.includes('t')||f.a.includes('k')) : true;
 const FORMATS = [['a','מצויר'],['l','מצולם'],['d','תיעודי']];
 const HARD = [['0','בלי תכנים קשים לצפייה'],['1','כולל תכנים קשים לצפייה']];
 const STYLES = [['r','ריאליסטי'],['f','פנטסטי'],['m','ריאליזם מאגי']];
@@ -536,7 +536,7 @@ function chipGroup(key, items, cls=''){
 $('panel').innerHTML = `
   <div class="paused-note">מוצגת רשימת הצפייה — הבחירות כאן מושהות. לחיצה על "🍿 רשימת צפייה" מחזירה אותן, ו"אפס" מאפס הכול.</div>
   <div class="panel-top"><span>הבחירות שלך</span><button class="btn small reset-btn" id="reset"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 3.5v5h5"/></svg>אפס</button></div>
-  <div class="step"><h2>מה הגיל שלך?</h2><p class="hint">צופים ביחד? בוחרים את כל הגילים — ויוצגו סרטים שמתאימים לכולם</p>${chipGroup('a',AGES)}</div>
+  <div class="step"><h2>צופים צעירים?</h2><p class="hint">בלי בחירה — מוצגים כל הסרטים</p>${chipGroup('a',RATINGS)}</div>
   <div class="step">
     <div class="pgrid">
       <h3 class="ph ph-m">באיזה מצב רוח אתה?</h3>
@@ -577,7 +577,7 @@ function resetAll(){
 }
 document.querySelectorAll('.filters .chip').forEach(b=>b.addEventListener('click',()=>{
   const set=S[b.dataset.k], v=b.dataset.v;
-  set.has(v)?set.delete(v):set.add(v);
+  if(b.dataset.k==='a'){ const on=set.has(v); set.clear(); if(!on) set.add(v); } else { set.has(v)?set.delete(v):set.add(v); }   // age rating: one choice at a time
   render();
 }));
 function syncRanges(){
@@ -599,7 +599,7 @@ function match(f, skip){
   if(!wishMode){
   for(const k of KEYS){
     if(k===skip || !S[k].size) continue;
-    if(k==='a'||k==='m'){ if(![...S[k]].every(x=>val(f,k).includes(x))) return false; continue; }   // audiences and moods: every choice must match
+    if(k==='a'){ if(![...S.a].every(x=>okAge(f,x))) return false; continue; } if(k==='m'){ if(![...S.m].every(x=>f.m.includes(x))) return false; continue; }   // age rating; moods: every choice must match
     if(!val(f,k).some(x=>S[k].has(x))) return false;
   }
   if(f.y<S.y0||f.y>S.y1) return false;
@@ -621,17 +621,17 @@ const SORTS={
 };
 
 /* grey out options that would give zero results */
-function hasVal(f,k,set){ return (k==='a'||k==='m') ? [...set].every(x=>val(f,k).includes(x)) : val(f,k).some(x=>set.has(x)); }
+function hasVal(f,k,set){ return k==='a' ? [...set].every(x=>okAge(f,x)) : k==='m' ? [...set].every(x=>f.m.includes(x)) : val(f,k).some(x=>set.has(x)); }
 function updateChips(){
   const pools={};
   for(const k of KEYS) pools[k]=FILMS.filter(f=>match(f,k));
   const nowCount=FILMS.filter(f=>match(f)).length;
   document.querySelectorAll('.filters .chip').forEach(b=>{
     const k=b.dataset.k, v=b.dataset.v, on=S[k].has(v);
-    const n=pools[k].filter(f=>val(f,k).includes(v)).length;
+    const n=pools[k].filter(f=>k==='a'?okAge(f,v):val(f,k).includes(v)).length;
     b.setAttribute('aria-pressed',on);
     // what the result count would be if this option were switched on
-    const next = new Set([...S[k],v]);
+    const next = k==='a' ? new Set([v]) : new Set([...S[k],v]);
     const after = pools[k].filter(f=>hasVal(f,k,next)).length;
     b.disabled = !on && (after===0 || after===nowCount);
     const c=b.querySelector('.c'); if(c) c.textContent=n;
@@ -743,7 +743,7 @@ function tableHTML(list){
 }
 let current=[];
 function labelFor(k,v){
-  if(k==='a') return 'מתאים ל'+AL[v];
+  if(k==='a') return 'מתאים ל'+(RL[v]||AL[v]);
   if(k==='h') return v==='0'?'בלי תכנים קשים':'כולל תכנים קשים';
   return ({m:ML,f:FL,s:SL,l:LL,w:WL}[k]||{})[v]||v;
 }
@@ -806,7 +806,7 @@ function render(){
   $('panel').classList.toggle('paused',wishMode);
   const tags=[];
   if(!wishMode){
-  S.a.forEach(v=>tags.push('מתאים ל'+AL[v]));S.m.forEach(v=>tags.push(ML[v]));S.f.forEach(v=>tags.push(FL[v]));
+  S.a.forEach(v=>tags.push('מתאים ל'+(RL[v]||AL[v])));S.m.forEach(v=>tags.push(ML[v]));S.f.forEach(v=>tags.push(FL[v]));
   S.h.forEach(v=>tags.push(v==='0'?'בלי תכנים קשים':'כולל תכנים קשים'));
   S.s.forEach(v=>tags.push(SL[v]));
   S.l.forEach(v=>tags.push(LL[v]));S.w.forEach(v=>tags.push(WL[v]));
