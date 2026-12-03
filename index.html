@@ -1120,13 +1120,82 @@ $('viewersBtn').onclick=()=>{
     const w=document.querySelector('#results .gridwrap, #results .tablewrap'), p=document.getElementById('panel');
     if(!w||!p) return;
     if(innerWidth<=880){ w.style.maxHeight=''; return; }
-    const h=Math.round(p.getBoundingClientRect().bottom - w.getBoundingClientRect().top);
+    const h=Math.round(Math.max(p.getBoundingClientRect().bottom, innerHeight-16) - w.getBoundingClientRect().top);
     w.style.maxHeight=Math.max(360,h)+'px';
   };
   new MutationObserver(fit).observe(document.getElementById('results'),{childList:true});
   if(window.ResizeObserver) new ResizeObserver(fit).observe(document.getElementById('panel'));
   window.fitGrid=fit;
   addEventListener('resize',fit); addEventListener('load',fit); fit();
+})();
+</script>
+<style>
+#fbar{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 12px;position:relative}
+#fbar .fp{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:6px 13px;font:600 13.5px Assistant,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+#fbar .fp:hover{border-color:#6b5a48}
+#fbar .fp.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#fbar .fp.open{border-color:var(--accent)}
+#fbar .fp .car{font-size:9px;opacity:.65;transition:transform .15s}
+#fbar .fp.open .car{transform:rotate(180deg)}
+#fbar .fpop{position:absolute;top:calc(100% + 6px);z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);width:max-content;min-width:240px;max-width:min(440px,92vw)}
+#fbar .fpop[hidden]{display:none}
+#fbar .fpop .dual,#fbar .fpop input.single{width:300px;max-width:100%}
+#fbar .fclear{background:none;border:0;color:var(--muted);font:600 12.5px Assistant,sans-serif;cursor:pointer;padding:6px 4px;text-decoration:underline}
+#fbar .fclear[hidden]{display:none}
+</style>
+<script>
+// "Boundaries" filters as a row of compact buttons above the films (each opens a small panel)
+(function(){
+  const step=[...document.querySelectorAll('#panel .step')].find(s=>s.querySelector('#dmax'));
+  const tools=document.querySelector('main .tools');
+  if(!step||!tools) return;
+  const bar=document.createElement('div'); bar.id='fbar'; bar.className='filters';
+  tools.after(bar);
+  const NAMES={'סוג':'f','תכנים':'h','סגנון':'s','שנת יציאה':'y','אורך מקסימלי':'d','שפה':'l'};
+  const SHORT={f:'סוג',h:'תכנים',s:'סגנון',y:'שנים',d:'אורך',l:'שפה'};
+  const groups=[]; let cur=null;
+  [...step.children].forEach(el=>{
+    if(el.tagName==='H2') return;
+    if(el.classList.contains('group-label')){ cur={k:NAMES[el.textContent.trim()]||el.textContent.trim(), nodes:[]}; groups.push(cur); el.remove(); return; }
+    if(cur) cur.nodes.push(el);
+  });
+  const pills={};
+  groups.forEach(g=>{
+    const b=document.createElement('button'); b.type='button'; b.className='fp'; b.dataset.g=g.k;
+    b.innerHTML=`<span class="lbl">${SHORT[g.k]||g.k}</span><span class="car">▼</span>`;
+    const pop=document.createElement('div'); pop.className='fpop'; pop.hidden=true;
+    g.nodes.forEach(n=>pop.appendChild(n));
+    bar.appendChild(b); bar.appendChild(pop); pills[g.k]={b,pop};
+    b.addEventListener('click',e=>{ e.stopPropagation(); const willOpen=pop.hidden; closeAll(); if(willOpen){ pop.hidden=false; b.classList.add('open'); place(b,pop); } });
+  });
+  const clr=document.createElement('button'); clr.type='button'; clr.className='fclear'; clr.textContent='ניקוי'; clr.hidden=true;
+  clr.onclick=()=>{ ['f','h','s','l'].forEach(k=>S[k].clear()); $('y0').value=YMIN; $('y1').value=YMAX; $('dmax').value=DMAX; syncRanges(); closeAll(); render(); };
+  bar.appendChild(clr);
+  step.remove();
+  function place(b,pop){
+    pop.style.right=''; pop.style.left='';
+    const br=bar.getBoundingClientRect(), pr=b.getBoundingClientRect(), w=pop.offsetWidth;
+    let right=br.right-pr.right; right=Math.max(0,Math.min(right, br.width-w)); pop.style.right=right+'px';
+  }
+  function closeAll(){ Object.values(pills).forEach(p=>{p.pop.hidden=true;p.b.classList.remove('open');}); }
+  document.addEventListener('click',e=>{ if(!bar.contains(e.target)) closeAll(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeAll(); });
+  const chipText=(k)=>[...document.querySelectorAll(`#fbar .chip[data-k="${k}"][aria-pressed="true"]`)].map(c=>c.firstChild.textContent.trim());
+  function update(){
+    let any=false;
+    for(const [k,{b}] of Object.entries(pills)){
+      let txt='';
+      if(k==='y'){ if(S.y0>YMIN||S.y1<YMAX) txt=`${S.y0}–${S.y1}`; }
+      else if(k==='d'){ if(S.d<DMAX) txt=`עד ${S.d} דק׳`; }
+      else { const t=chipText(k); if(t.length) txt=t.join(', '); }
+      b.classList.toggle('on',!!txt); any=any||!!txt;
+      b.querySelector('.lbl').textContent = txt ? (k==='y'||k==='d' ? txt : `${SHORT[k]}: ${txt}`) : SHORT[k];
+    }
+    clr.hidden=!any;
+  }
+  bar.addEventListener('input',()=>setTimeout(update)); bar.addEventListener('change',()=>setTimeout(update));
+  const _render=render; render=function(){ const r=_render.apply(this,arguments); try{update();}catch(e){} return r; };
+  update();
 })();
 </script>
 </body>
