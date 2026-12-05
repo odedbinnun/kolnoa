@@ -1255,13 +1255,14 @@ window.NAME_EN={"ג'ורג' רוי היל":"George Roy Hill","פול ניומן"
   const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
   const fold=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u0591-\u05C7]/g,'').replace(/[ךםןףץ]/g,c=>FIN[c]).replace(/ת/g,'ט').replace(/ק/g,'כ').replace(/ש/g,'ס').replace(/[ויאהע׳'"`’\-\.\s]/g,'').replace(/(.)\1+/g,'$1');
   const en=n=>NAME_EN[n]||'';
+  const rawHay=f=>[f.t,...names(f,'dr'),...names(f,'c'),...names(f,'dr').map(en),...names(f,'c').map(en)].join('|').toLowerCase();
   const hay=f=>fold([f.t,...names(f,'dr'),...names(f,'c'),...names(f,'dr').map(en),...names(f,'c').map(en)].join('|'));
   const _m=match;
   match=function(f,skip){
     if(PERS && !names(f,PERS.k).includes(PERS.n)) return false;
     const q=query; if(!q) return _m(f,skip);
     query=''; let ok; try{ ok=_m(f,skip); } finally{ query=q; }
-    const fq=fold(q); return ok && (!fq || hay(f).includes(fq));
+    const fq=fold(q); return ok && (fq.length>=3 ? hay(f).includes(fq) : rawHay(f).includes(q));   // spelling-tolerant only from 3 letters
   };
   const scrollTop=()=>{ const s=document.querySelector('.stickbar'), a=document.querySelector('main .bar'); if(s&&innerWidth>880){ const top=Math.round((a||s).getBoundingClientRect().bottom+scrollY); if(scrollY>top) scrollTo(0,top); } };
   function setPers(p){ PERS=p; query=''; $('q').value=''; hideSug(); render(); scrollTop(); }
@@ -1286,7 +1287,7 @@ window.NAME_EN={"ג'ורג' רוי היל":"George Roy Hill","פול ניומן"
   function show(){
     const raw=q.value.trim(), v=fold(raw); if(raw.length<2||!v){ hideSug(); return; }
     const out=[]; for(const [key,n] of index()){ const [k,name]=key.split('\u0001'); const e=en(name);
-      let i=fold(name).indexOf(v), viaEn=false; if(i<0 && e){ i=fold(e).indexOf(v); viaEn=i>=0; } if(i<0) continue; out.push({k,name,n,i,e:viaEn?e:''}); }
+      const fz=v.length>=3, lo=raw.toLowerCase(); let i=fz?fold(name).indexOf(v):name.toLowerCase().indexOf(lo), viaEn=false; if(i<0 && e){ i=fz?fold(e).indexOf(v):e.toLowerCase().indexOf(lo); viaEn=i>=0; } if(i<0) continue; out.push({k,name,n,i,e:viaEn?e:''}); }
     out.sort((a,b)=>(a.i===0?0:1)-(b.i===0?0:1)||(a.k===b.k?0:a.k==='dr'?-1:1)||b.n-a.n||a.name.localeCompare(b.name,'he'));
     items=out.slice(0,9); hi=-1;
     if(!items.length){ hideSug(); return; }
