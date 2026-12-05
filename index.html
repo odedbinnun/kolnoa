@@ -1230,5 +1230,84 @@ $('viewersBtn').onclick=()=>{
 // a small orange label pointing at the filter row, so people notice it
 (function(){ const bar=document.getElementById('fbar'); if(!bar) return; const t=document.createElement('span'); t.className='flabel'; t.textContent='עוד סינונים'; bar.prepend(t); })();
 </script>
+<style>
+@media (min-width:881px){ .stickbar{z-index:9} }
+.qwrap{position:relative;display:inline-block}
+#qsug{position:absolute;top:calc(100% + 6px);right:0;z-index:45;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);padding:6px;min-width:250px;max-height:340px;overflow:auto}
+#qsug[hidden]{display:none}
+#qsug button{display:flex;width:100%;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:600 14px Assistant,sans-serif;padding:7px 10px;border-radius:8px;cursor:pointer;text-align:right}
+#qsug button:hover,#qsug button.hi{background:var(--chip)}
+#qsug small{color:var(--muted);font-weight:400;margin-right:auto;white-space:nowrap}
+#qsug .k{font-size:12px;color:var(--accent);font-weight:400;white-space:nowrap}
+.pname{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;border-bottom:1px dotted #8a7a66}
+.pname:hover{color:var(--accent);border-bottom-color:var(--accent)}
+#fbar .fp.pers{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+</style>
+<script>
+// search by director / actor: suggestions under the search box, clickable names in the film card, an active pill in the filter row
+(function(){
+  let PERS=null;   // {k:'dr'|'c', n:name}
+  const KL={dr:'במאי',c:'שחקן'};
+  const names=(f,k)=>f[k]||[];
+  const _m=match;
+  match=function(f,skip){
+    if(PERS && !names(f,PERS.k).includes(PERS.n)) return false;
+    const q=query; if(!q) return _m(f,skip);
+    query=''; let ok; try{ ok=_m(f,skip); } finally{ query=q; }
+    return ok && (f.t+' | '+names(f,'dr').join(' | ')+' | '+names(f,'c').join(' | ')).toLowerCase().includes(q);
+  };
+  const scrollTop=()=>{ const s=document.querySelector('.stickbar'), a=document.querySelector('main .bar'); if(s&&innerWidth>880){ const top=Math.round((a||s).getBoundingClientRect().bottom+scrollY); if(scrollY>top) scrollTo(0,top); } };
+  function setPers(p){ PERS=p; query=''; $('q').value=''; hideSug(); render(); scrollTop(); }
+  window.setPerson=setPers;
+  // the active pill
+  const bar=document.getElementById('fbar');
+  const pill=document.createElement('button'); pill.type='button'; pill.className='fp pers'; pill.hidden=true; pill.title='ביטול';
+  pill.onclick=()=>setPers(null);
+  if(bar){ const lab=bar.querySelector('.flabel'); lab?lab.after(pill):bar.prepend(pill); }
+  const prev=render;
+  render=function(){ const r=prev.apply(this,arguments); pill.hidden=!PERS; if(PERS) pill.textContent=`${KL[PERS.k]}: ${PERS.n} ✕`; return r; };
+  // reset / clear also drop the person
+  const rs=$('reset'); if(rs) rs.addEventListener('click',()=>{ if(PERS){ PERS=null; render(); } },true);
+  const clr=bar&&bar.querySelector('.fclear'); if(clr) clr.addEventListener('click',()=>{ PERS=null; },true);
+  // suggestions under the search box
+  const q=$('q'); const wrap=document.createElement('span'); wrap.className='qwrap'; q.parentNode.insertBefore(wrap,q); wrap.appendChild(q);
+  const box=document.createElement('div'); box.id='qsug'; box.hidden=true; wrap.appendChild(box);
+  q.placeholder='חיפוש סרט, במאי או שחקן…';
+  let items=[], hi=-1;
+  function hideSug(){ box.hidden=true; items=[]; hi=-1; }
+  function index(){ const m=new Map(); for(const f of FILMS){ if(f.hidden) continue; for(const k of ['dr','c']) for(const n of names(f,k)){ const key=k+'\u0001'+n; m.set(key,(m.get(key)||0)+1); } } return m; }
+  function show(){
+    const v=q.value.trim().toLowerCase(); if(v.length<2){ hideSug(); return; }
+    const out=[]; for(const [key,n] of index()){ const [k,name]=key.split('\u0001'); const i=name.toLowerCase().indexOf(v); if(i<0) continue; out.push({k,name,n,i}); }
+    out.sort((a,b)=>(a.i===0?0:1)-(b.i===0?0:1)||(a.k===b.k?0:a.k==='dr'?-1:1)||b.n-a.n||a.name.localeCompare(b.name,'he'));
+    items=out.slice(0,9); hi=-1;
+    if(!items.length){ hideSug(); return; }
+    box.innerHTML=items.map((x,j)=>`<button type="button" data-j="${j}"><span class="k">${x.k==='dr'?'🎬 במאי':'⭐ שחקן'}</span> ${esc(x.name)} <small>${x.n} ${x.n===1?'סרט':'סרטים'}</small></button>`).join('');
+    box.hidden=false;
+  }
+  q.addEventListener('input',show); q.addEventListener('focus',show);
+  q.addEventListener('keydown',e=>{
+    if(box.hidden) return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault(); hi=(hi+(e.key==='ArrowDown'?1:-1)+items.length)%items.length; box.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('hi',j===hi)); }
+    else if(e.key==='Enter' && hi>=0){ e.preventDefault(); const x=items[hi]; setPers({k:x.k,n:x.name}); }
+    else if(e.key==='Escape') hideSug();
+  });
+  box.addEventListener('mousedown',e=>{ const b=e.target.closest('button'); if(!b) return; e.preventDefault(); const x=items[+b.dataset.j]; setPers({k:x.k,n:x.name}); q.blur(); });
+  document.addEventListener('click',e=>{ if(!wrap.contains(e.target)) hideSug(); });
+  // clickable names in the film card
+  const _open=openFilm;
+  openFilm=function(f){
+    const r=_open.apply(this,arguments);
+    $('sheet').querySelectorAll('.credits').forEach((d,idx)=>{
+      const k=d.querySelector('span')&&d.querySelector('span').textContent.includes('בימוי')?'dr':'c';
+      const list=names(f,k); if(!list.length) return;
+      const lab=d.querySelector('span').outerHTML;
+      d.innerHTML=lab+' '+list.map(n=>`<button type="button" class="pname" data-k="${k}" data-n="${esc(n)}">${esc(n)}</button>`).join(', ');
+    });
+    $('sheet').querySelectorAll('.pname').forEach(b=>b.onclick=()=>{ closeModal(); setPers({k:b.dataset.k,n:b.dataset.n}); });
+    return r;
+  };
+})();
+</script>
 </body>
 </html>
