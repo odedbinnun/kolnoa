@@ -1669,5 +1669,23 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
   };
 })();
 </script>
+<script>
+// typing a search clears every other filter first (like "reset"), and keeps only the search
+(function(){
+  const q=document.getElementById('q'); let was=q.value.trim();
+  q.addEventListener('input',()=>{
+    const now=q.value.trim();
+    if(!was && now){
+      ['a','m','f','h','s','p','l','w'].forEach(k=>S[k].clear());
+      $('y0').value=YMIN; $('y1').value=YMAX; $('dmax').value=DMAX; syncRanges();
+      whoSel=null; document.querySelectorAll('[data-who]').forEach(x=>x.setAttribute('aria-pressed','false'));
+      onlyExtras=false; $('clipBtn').setAttribute('aria-pressed','false');
+      onlyWish=false; $('wishBtn').setAttribute('aria-pressed','false');
+      const p=document.querySelector('#fbar .fp.pers:not([hidden])'); if(p) p.click();
+    }
+    was=now;
+  },true);
+})();
+</script>
 </body>
 </html>
