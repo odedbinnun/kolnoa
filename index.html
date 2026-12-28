@@ -1588,5 +1588,15 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
   };
 })();
 </script>
+<script>
+// "who saw it" filter: list that person's films by their own stars, and show the stars on the posters
+(function(){
+  const _r=render;
+  render=function(){
+    if(whoSel&&watchOK&&whoMode==='seen'&&sortBy==='match'&&SORTS['r:'+whoSel]){ const s=sortBy; sortBy='r:'+whoSel; try{ return _r.apply(this,arguments); } finally{ sortBy=s; } }
+    return _r.apply(this,arguments);
+  };
+})();
+</script>
 </body>
 </html>
