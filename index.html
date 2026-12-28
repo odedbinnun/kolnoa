@@ -1568,5 +1568,25 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
   load();
 })();
 </script>
+<style>.saving{opacity:.6;cursor:progress;pointer-events:none}</style>
+<script>
+// instant feedback: wish and "seen" buttons change at once; extra clicks wait until the save ends
+(function(){
+  const _b=bindWatched;
+  bindWatched=function(f){
+    _b(f); const sh=$('sheet');
+    sh.querySelectorAll('[data-wh]').forEach(b=>b.onclick=async()=>{
+      if(b.classList.contains('saving')) return;
+      const h=b.dataset.wh, L=WLISTS[h]=WLISTS[h]||{}, prev=L[f.id], on=!prev, added=Date.now();
+      if(on) L[f.id]={added}; else delete L[f.id];
+      b.classList.add('saving'); paintWish(f); render(); toast(on?'נוסף לרשימת הצפייה':'הוסר מרשימת הצפייה');
+      try{ await api('wish',{id:f.id,on,added,list:h||undefined}); }
+      catch(e){ if(prev) L[f.id]=prev; else delete L[f.id]; paintWish(f); render(); toast('השמירה נכשלה'); }
+      b.classList.remove('saving');
+    });
+    sh.querySelectorAll('.watched [data-w]').forEach(c=>{ const orig=c.onclick; if(!orig) return; c.onclick=async function(){ if(c.classList.contains('saving')) return; c.classList.add('saving'); try{ await orig.call(this); }finally{ c.classList.remove('saving'); } }; });
+  };
+})();
+</script>
 </body>
 </html>
