@@ -1627,5 +1627,18 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
   };
 })();
 </script>
+<script>
+// no family average: stars appear only when looking at one person (their filter or their sort)
+(function(){
+  const _c=cardHTML;
+  cardHTML=function(f){ const h=_c(f); return sortBy.startsWith('r:') ? h : h.replace(/<span class="rbadge">[^<]*<\/span>/,''); };
+  const _r=render;
+  render=function(){
+    if(sortBy==='avg') sortBy='match';
+    const o=document.querySelector('#sortSel option[value="avg"]'); if(o) o.remove();
+    return _r.apply(this,arguments);
+  };
+})();
+</script>
 </body>
 </html>
