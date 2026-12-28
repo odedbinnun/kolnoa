@@ -1598,5 +1598,15 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
   };
 })();
 </script>
+<script>
+// sorting by one person's stars uses only that person's ratings (then Letterboxd), never the family average
+(function(){
+  const _r=render;
+  render=function(){
+    try{ WHO.forEach(([k])=>{ SORTS['r:'+k]=(a,b)=>(((STARS[b.id]||{})[k])||-1)-(((STARS[a.id]||{})[k])||-1)||(b.lb||0)-(a.lb||0)||b.y-a.y; }); }catch(e){}
+    return _r.apply(this,arguments);
+  };
+})();
+</script>
 </body>
 </html>
