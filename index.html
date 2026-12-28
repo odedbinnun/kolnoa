@@ -1608,5 +1608,24 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
   };
 })();
 </script>
+<script>
+// rating a film also marks that person as having seen it
+(function(){
+  const _api=api;
+  api=async function(action,payload){
+    const r=await _api(action,payload);
+    if(action==='rate' && payload && payload.value>0){
+      const id=payload.id, k=payload.viewer, cur={...(WATCHED[id]||{})};
+      if(!cur[k]){
+        cur[k]=true;
+        try{ await _api('watched',{id, viewers:Object.keys(cur).filter(x=>cur[x])}); WATCHED[id]=cur;
+          const c=document.querySelector('#sheet .watched [data-w="'+k+'"]'); if(c) c.setAttribute('aria-pressed','true');
+          render(); }catch(e){}
+      }
+    }
+    return r;
+  };
+})();
+</script>
 </body>
 </html>
