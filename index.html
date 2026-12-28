@@ -1640,5 +1640,16 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
   };
 })();
 </script>
+<script>
+// sort menu: no "shortest" option
+(function(){
+  const _r=render;
+  render=function(){
+    if(sortBy==='short') sortBy='match';
+    const o=document.querySelector('#sortSel option[value="short"]'); if(o) o.remove();
+    return _r.apply(this,arguments);
+  };
+})();
+</script>
 </body>
 </html>
