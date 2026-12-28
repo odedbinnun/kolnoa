@@ -1349,5 +1349,224 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
 <!-- rebuild 2026-12-14 -->
 <script>Object.assign(window.TITLE_ALT||{},{"tt1631867":"קצה המחר","tt0075612":"3 נשים","tt0068327":"קברט","tt0073580":"הנוסע","tt0079417":"קרמר נגד קרמר","tt0080678":"איש הפיל","tt0119349":"סופת קרח","tt0078754":"כל הג'אז הזה","tt0103074":"תלמה ולואיז","tt0056119":"המזח","tt0079672":"ליל בכורה","tt0072417":"אישה תחת השפעה","tt0065867":"בעלים","tt0109348":"קליעים מעל ברודוויי","tt0097937":"כף רגלי השמאלית","tt0109644":"אל תשתו מהמים"});Object.assign(window.NAME_EN||{},{"דאג לימן":"Doug Liman","אמילי בלאנט":"Emily Blunt","סיסי ספייסק":"Sissy Spacek","ג'ניס רול":"Janice Rule","בוב פוסי":"Bob Fosse","מייקל יורק":"Michael York","הלמוט גרים":"Helmut Griem","מריה שניידר":"Maria Schneider","ג'ני רונקר":"Jenny Runacre","רוברט בנטון":"Robert Benton","ג'יין אלכסנדר":"Jane Alexander","דייוויד לינץ'":"David Lynch","ג'ון הרט":"John Hurt","ג'ואן אלן":"Joan Allen","אן רייקלינג":"Ann Reinking","סוזן סרנדון":"Susan Sarandon","ג'ינה דייוויס":"Geena Davis","כריס מרקר":"Chris Marker","ז'אן נגרוני":"Jean Négroni","הלן שטלה":"Hélène Chatelain","דבוס הניך":"Davos Hanich","ג'ון קסבטס":"John Cassavetes","ג'ינה רולנדס":"Gena Rowlands","פיטר פאלק":"Peter Falk","פרד דרייפר":"Fred Draper","ג'ון קיוזאק":"John Cusack","צ'אז פלמינטרי":"Chazz Palminteri","ג'ים שרידן":"Jim Sheridan","ברנדה פריקר":"Brenda Fricker","אליסון ולן":"Alison Whelan"});</script>
 <script>Object.assign(window.TITLE_ALT||{},{"tt0108052":"רשימת שינדלר","tt0091251":"צא וראה","tt0064665":"קאובוי של חצות","tt0077928":"אקספרס של חצות","tt0044741":"איקירו","tt0206634":"הילדים של מחר","tt0119217":"סיפורו של ויל האנטינג","tt0816692":"בין כוכבים","tt1895587":"ספוטלייט","tt1392214":"אסירים","tt3397884":"סיקאריו"});Object.assign(window.NAME_EN||{},{"ליאם ניסן":"Liam Neeson","בן קינגסלי":"Ben Kingsley","אלם קלימוב":"Elem Klimov","אלכסיי קרבצ'נקו":"Aleksei Kravchenko","אולגה מירונובה":"Olga Mironova","ליובומירס לאוצביצ'יוס":"Liubomiras Laucevičius","ג'ון שלזינג'ר":"John Schlesinger","ג'ון ווייט":"Jon Voight","סילביה מיילס":"Sylvia Miles","אלן פרקר":"Alan Parker","בראד דייוויס":"Brad Davis","איירין מירקל":"Irene Miracle","בו הופקינס":"Bo Hopkins","הארואו טנקה":"Haruo Tanaka","נובואו קנקו":"Nobuo Kaneko","קלייב אוון":"Clive Owen","קלייר-הופ אשיטי":"Clare-Hope Ashitey","צ'ואיטל אג'יופור":"Chiwetel Ejiofor","גאס ואן סאנט":"Gus Van Sant","מאט דיימון":"Matt Damon","מתיו מקונוהיי":"Matthew McConaughey","אן האת'וויי":"Anne Hathaway","טום מקארתי":"Tom McCarthy","מארק ראפלו":"Mark Ruffalo","מייקל קיטון":"Michael Keaton","רייצ'ל מקאדמס":"Rachel McAdams","דני וילנב":"Denis Villeneuve","ג'ייק ג'ילנהול":"Jake Gyllenhaal","ויולה דייוויס":"Viola Davis","בניסיו דל טורו":"Benicio del Toro","ג'וש ברולין":"Josh Brolin"});</script>
+<style>
+/* families, per-family watchlists, star ratings */
+.hsep{display:inline-block;width:1px;align-self:stretch;background:#6b5a48;margin:0 2px}
+#whoSeg .hsep{margin:0}
+.wishwrap{position:relative;display:inline-flex}
+.wishwrap .wishbtn{border-top-left-radius:0;border-bottom-left-radius:0}
+.wishcar{background:var(--chip);border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px;color:var(--ink);cursor:pointer;padding:0 7px;font-size:11px}
+.wishcar[hidden]{display:none}
+.wishmenu{position:absolute;top:calc(100% + 6px);left:0;z-index:45;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 14px 40px rgba(0,0,0,.55);min-width:230px}
+.wishmenu[hidden]{display:none}
+.wishmenu button{display:flex;justify-content:space-between;gap:12px;width:100%;background:none;border:0;color:var(--ink);font:600 13.5px Assistant,sans-serif;padding:8px 10px;border-radius:7px;cursor:pointer;text-align:right}
+.wishmenu button:hover{background:var(--chip)}
+.wishmenu button.cur{color:var(--accent)}
+.wishmenu small{color:var(--muted);font-weight:500}
+.tools .seg button[data-view]{font-size:15px;padding-inline:10px}
+.rbadge{position:absolute;bottom:8px;right:8px;background:rgba(20,17,15,.85);color:var(--accent);font-size:11.5px;font-weight:700;border-radius:5px;padding:2px 6px;white-space:nowrap}
+.rates{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.rates .rh{font-size:13px;color:var(--muted);margin-bottom:4px}
+.rrow{display:flex;align-items:center;gap:10px;padding:3px 0}
+.rrow .rn{min-width:46px;font-size:13.5px}
+.rrow .stars{display:inline-flex;gap:2px;direction:rtl;cursor:pointer;user-select:none}
+.rrow .st{position:relative;font-size:21px;line-height:1;color:#4a3f35}
+.rrow .st .f{position:absolute;top:0;right:0;overflow:hidden;color:var(--accent);width:0;white-space:nowrap}
+.rrow .rv{font-size:12.5px;color:var(--muted);min-width:52px}
+.rates .rsep{height:1px;background:var(--line);margin:5px 0}
+.sortl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+@media (min-width:881px){.tools{gap:8px}.tools #size{width:64px!important}.tools input[type=search]{width:112px}.tools .seg button{padding-inline:9px}}
+.sortl select{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:600 13px Assistant,sans-serif}
+</style>
+<script>
+(function(){
+  window.WLISTS={}; window.STARS={};
+  let CURL=''; try{ CURL=localStorage.getItem('kolnoa_list')||''; }catch(e){}
+  const vlist=()=>SPACE?.viewers||[];
+  function houses(){ const out=[]; vlist().forEach(v=>{ const h=v.h||''; let g=out.find(x=>x.h===h); if(!g){ g={h,names:[],keys:[]}; out.push(g); } g.names.push(v.name); g.keys.push(v.k); }); return out; }
+  const houseOf=k=>(vlist().find(v=>v.k===k)?.h)||'';
+  const hLabel=g=>g.names.join(' · ');
+  function orderWho(){ const H=houses().map(g=>g.h); WHO=vlist().map(v=>[v.k,v.name,H.indexOf(v.h||'')]).sort((a,b)=>a[2]-b[2]).map(([k,n])=>[k,n]); }
+  function useList(h){ CURL=h; try{ localStorage.setItem('kolnoa_list',h); }catch(e){} WISH=WLISTS[h]=WLISTS[h]||{}; paintWishBtn(); }
+
+  /* ---------- loading: also per-family watchlists and ratings ---------- */
+  load=async function(){
+    if(!API || loading) return; loading=true;
+    try{
+      const u=API+'?space='+encodeURIComponent(CRED.s||'')+'&key='+encodeURIComponent(CRED.k||'')+'&t='+Date.now();
+      const j=await (await fetch(u)).json();
+      Object.assign(window.POSTERS, j.posters||{});
+      const prevBounds=[YMIN,YMAX,DMAX];
+      BASE=j.films; EXTRAS_DB=Object.fromEntries(Object.entries(j.extras||{}).map(([id,items])=>[id,{items}]));
+      rebuild(); bounds();
+      if(prevBounds.join()!==[YMIN,YMAX,DMAX].join()){
+        const wasFull=[S.y0===prevBounds[0],S.y1===prevBounds[1],S.d===prevBounds[2]];
+        setRangeBounds();
+        if(wasFull[0])$('y0').value=YMIN; if(wasFull[1])$('y1').value=YMAX; if(wasFull[2])$('dmax').value=DMAX;
+        syncRanges();
+      }
+      SPACE=j.space;
+      if(SPACE){
+        orderWho(); WHL=Object.fromEntries(WHO); VFEM=Object.fromEntries(vlist().map(v=>[v.k,!!v.f]));
+        WATCHED={}; for(const [id,ks] of Object.entries(j.watched||{})){ WATCHED[id]=Object.fromEntries(ks.map(k=>[k,true])); }
+        WLISTS=j.watchlists||{'':j.watchlist||{}}; STARS=j.ratings||{};
+        if(!houses().some(g=>g.h===CURL)) CURL='';
+        WISH=WLISTS[CURL]=WLISTS[CURL]||{};
+        watchOK=true; canEdit=!!SPACE.canEdit;
+        $('whoBar').hidden=false; $('wishBtn').hidden=false; $('editToggle').hidden=!canEdit;
+        paintWho(); paintWishBtn(); paintSort();
+      } else {
+        watchOK=false; canEdit=false; $('whoBar').hidden=true; $('wishBtn').hidden=true; $('editToggle').hidden=true;
+        if(j.badKey) toast('הקישור הזה לא תקין — בקשו קישור חדש');
+      }
+      if(!$('modal').classList.contains('show')) render();
+    }catch(e){ console.warn('load failed',e); }
+    finally{ loading=false; }
+  };
+
+  /* ---------- "who saw it": a thin line between the families ---------- */
+  paintWho=function(){
+    let last=null;
+    $('whoSeg').innerHTML=WHO.map(([k,n])=>{ const h=houseOf(k); const sep=(last!==null&&h!==last)?'<span class="hsep"></span>':''; last=h; return sep+`<button data-who="${esc(k)}" aria-pressed="${k===whoSel}">${esc(n)}</button>`; }).join('');
+  };
+
+  /* ---------- compact toolbar: icons for posters / table ---------- */
+  document.querySelectorAll('.seg button[data-view]').forEach(b=>{ const g=b.dataset.view==='grid'; b.title=g?'פוסטרים':'טבלה'; b.setAttribute('aria-label',b.title); b.textContent=g?'▦':'☰'; });
+
+  /* ---------- watchlist: which family's list ---------- */
+  const wb=$('wishBtn'), wrap=document.createElement('span'); wrap.className='wishwrap';
+  wb.before(wrap); wrap.appendChild(wb);
+  const car=document.createElement('button'); car.className='wishcar'; car.id='wishCar'; car.type='button'; car.title='איזו רשימה'; car.setAttribute('aria-label','בחירת רשימת צפייה'); car.textContent='▾';
+  wrap.appendChild(car);
+  const menu=document.createElement('div'); menu.className='wishmenu'; menu.hidden=true; wrap.appendChild(menu);
+  function paintWishBtn(){
+    const H=houses(); car.hidden=H.length<2||wb.hidden; wb.classList.toggle('has-car',!car.hidden);
+    const g=H.find(x=>x.h===CURL); const other=H.length>1&&CURL!==(H[0]?.h||'');
+    wb.firstChild.textContent = other&&g ? `🍿 רשימת צפייה · ${g.names[0]} ` : '🍿 רשימת צפייה ';
+    wb.title = g&&H.length>1 ? 'רשימת הצפייה של '+hLabel(g) : 'להציג רק את הסרטים ברשימת הצפייה';
+    menu.innerHTML=H.map(x=>`<button type="button" data-h="${esc(x.h)}" class="${x.h===CURL?'cur':''}"><span>${x.h===CURL?'✓ ':''}${esc(hLabel(x))}</span><small>${Object.keys(WLISTS[x.h]||{}).length}</small></button>`).join('');
+  }
+  car.addEventListener('click',e=>{ e.stopPropagation(); paintWishBtn(); menu.hidden=!menu.hidden; });
+  menu.addEventListener('click',e=>{ const b=e.target.closest('[data-h]'); if(!b) return; useList(b.dataset.h); menu.hidden=true; render(); });
+  document.addEventListener('click',e=>{ if(!wrap.contains(e.target)) menu.hidden=true; });
+  const _upd=updateChips; updateChips=function(){ const r=_upd.apply(this,arguments); try{ const H=houses(), g=H.find(x=>x.h===CURL); if(onlyWish&&watchOK&&H.length>1&&g){ const t=[...$('active').children].find(s=>s.textContent==='🍿 רשימת צפייה'); if(t) t.textContent='🍿 הרשימה של '+hLabel(g); } }catch(e){} return r; };
+
+  setWish=async function(f,on,h){
+    if(h===undefined) h=CURL;
+    try{
+      const added=Date.now();
+      await api('wish',{id:f.id,on,added,list:h||undefined});
+      const L=WLISTS[h]=WLISTS[h]||{}; if(on) L[f.id]={added}; else delete L[f.id];
+      if(h===CURL) WISH=L;
+      paintWishes(f); paintWishBtn(); render();
+    }catch(e){ toast('השמירה נכשלה'); }
+  };
+  saveWishOrder=async function(ids){
+    const rest=Object.keys(WISH).filter(id=>!ids.includes(id)).sort((a,b)=>wishSort({id:a},{id:b}));
+    const all=[...ids,...rest];
+    try{ all.forEach((id,i)=>{ WISH[id]={added:WISH[id]?.added||Date.now(),order:i}; }); await api('wishOrder',{ids:all,list:CURL||undefined}); }
+    catch(e){ toast('שמירת הסדר נכשלה'); render(); }
+  };
+  function paintWishes(f){
+    const H=houses();
+    $('sheet').querySelectorAll('[data-wh]').forEach(b=>{
+      const h=b.dataset.wh, on=!!(WLISTS[h]||{})[f.id], g=H.find(x=>x.h===h);
+      const who = H.length>1&&g ? 'של '+hLabel(g) : '';
+      b.textContent = on ? `✓ ברשימת הצפייה ${who}`.trim() : `＋ לרשימת הצפייה ${who}`.trim();
+      b.classList.toggle('gold',!on);
+    });
+  }
+  paintWish=function(f){ paintWishes(f); };
+
+  /* ---------- film sheet: family wish buttons, a line between families, ratings ---------- */
+  const _bind=bindWatched;
+  bindWatched=function(f){
+    _bind(f);
+    const sheet=$('sheet'), old=sheet.querySelector('[data-wish]');
+    if(old){
+      const box=old.parentElement;
+      box.innerHTML=houses().map(g=>`<button class="btn small wish" data-wh="${esc(g.h)}"></button>`).join('');
+      box.querySelectorAll('[data-wh]').forEach(b=>b.onclick=async()=>{ const h=b.dataset.wh, on=!(WLISTS[h]||{})[f.id]; await setWish(f,on,h); toast(on?'נוסף לרשימת הצפייה':'הוסר מרשימת הצפייה'); });
+      paintWishes(f);
+    }
+    let last=null; sheet.querySelectorAll('.watched [data-w]').forEach(b=>{ const h=houseOf(b.dataset.w); if(last!==null&&h!==last) b.before(Object.assign(document.createElement('span'),{className:'hsep'})); last=h; });
+    if(watchOK) addRates(f);
+  };
+  const fmt=v=>String(v);
+  function addRates(f){
+    const sheet=$('sheet'); sheet.querySelector('.rates')?.remove();
+    const R=STARS[f.id]||{}; let last=null;
+    const rows=WHO.map(([k,n])=>{ const h=houseOf(k); const sep=(last!==null&&h!==last)?'<div class="rsep"></div>':''; last=h;
+      return sep+`<div class="rrow" data-rv="${esc(k)}"><span class="rn">${esc(n)}</span><span class="stars" role="slider" tabindex="0" aria-label="הדירוג של ${esc(n)}" aria-valuemin="0" aria-valuemax="5">${[1,2,3,4,5].map(i=>`<span class="st" data-i="${i}">★<span class="f">★</span></span>`).join('')}</span><span class="rv"></span></div>`; }).join('');
+    const box=document.createElement('div'); box.className='rates'; box.innerHTML=`<div class="rh">הדירוג שלנו</div>${rows}`;
+    const anchor=sheet.querySelector('#extras'); anchor ? anchor.before(box) : sheet.querySelector('div:last-of-type')?.append(box);
+    const paint=(row,v)=>{ row.querySelectorAll('.st').forEach(st=>{ const i=+st.dataset.i; st.querySelector('.f').style.width=Math.max(0,Math.min(1,v-i+1))*100+'%'; }); };
+    const show=row=>{ const v=(STARS[f.id]||{})[row.dataset.rv]||0; paint(row,v); row.querySelector('.rv').textContent=v?fmt(v)+' / 5':(VFEM[row.dataset.rv]?'עוד לא דירגה':'עוד לא דירג'); row.querySelector('.stars').setAttribute('aria-valuenow',v); };
+    const valAt=(e,st)=>{ const r=st.getBoundingClientRect(); return +st.dataset.i - ((r.right-e.clientX)<r.width/2?0.5:0); };
+    async function setR(row,v){
+      const k=row.dataset.rv, cur=(STARS[f.id]||{})[k]||0; if(v===cur) v=0;
+      const R2=STARS[f.id]=STARS[f.id]||{}; if(v) R2[k]=v; else delete R2[k]; show(row);
+      try{ await api('rate',{id:f.id,viewer:k,value:v}); render(); }catch(e){ if(cur) R2[k]=cur; else delete R2[k]; show(row); toast('השמירה נכשלה'); }
+    }
+    box.querySelectorAll('.rrow').forEach(row=>{
+      show(row); const s=row.querySelector('.stars');
+      s.addEventListener('mousemove',e=>{ const st=e.target.closest('.st'); if(st) paint(row,valAt(e,st)); });
+      s.addEventListener('mouseleave',()=>show(row));
+      s.addEventListener('click',e=>{ const st=e.target.closest('.st'); if(st) setR(row,valAt(e,st)); });
+      s.addEventListener('keydown',e=>{ const v=(STARS[f.id]||{})[row.dataset.rv]||0; if(e.key==='ArrowLeft'){ e.preventDefault(); setR(row,Math.min(5,v+0.5)); } if(e.key==='ArrowRight'){ e.preventDefault(); setR(row,Math.max(0,v-0.5)||v); } });
+    });
+  }
+
+  /* ---------- rating on each poster ---------- */
+  const avg=f=>{ const v=Object.values(STARS[f.id]||{}); return v.length?v.reduce((a,b)=>a+b,0)/v.length:0; };
+  const _card=cardHTML;
+  cardHTML=function(f){
+    const h=_card(f); if(!watchOK) return h;
+    let t='';
+    if(sortBy.startsWith('r:')){ const v=(STARS[f.id]||{})[sortBy.slice(2)]; if(v) t=`${esc(WHL[sortBy.slice(2)]||'')} ★${fmt(v)}`; }
+    else { const a=avg(f), n=Object.keys(STARS[f.id]||{}).length; if(n) t=`★${a.toFixed(1)}${n>1?` · ${n}`:''}`; }
+    return t ? h.replace('<div class="poster">',`<div class="poster"><span class="rbadge">${t}</span>`) : h;
+  };
+
+  /* ---------- sorting, including by one person's rating ---------- */
+  SORTS.avg=(a,b)=>(avg(b)||-1)-(avg(a)||-1)||(b.lb||0)-(a.lb||0);
+  const sl=document.createElement('label'); sl.className='sortl'; sl.innerHTML='מיון <select id="sortSel"></select>';
+  document.querySelector('main .bar .actions')?.appendChild(sl);
+  const sel=sl.querySelector('select');
+  function paintSort(){
+    WHO.forEach(([k])=>{ SORTS['r:'+k]=(a,b)=>(((STARS[b.id]||{})[k])||-1)-(((STARS[a.id]||{})[k])||-1)||avg(b)-avg(a)||(b.lb||0)-(a.lb||0); });
+    const opts=[['match','הכי מתאים'],...(watchOK?[['avg','הדירוג שלנו (ממוצע)'],...WHO.map(([k,n])=>['r:'+k,'הדירוג של '+n])]:[]),['new','חדש לישן'],['old','ישן לחדש'],['short','הכי קצר'],['abc','א–ב']];
+    if(!opts.some(o=>o[0]===sortBy)) sortBy='match';
+    sel.innerHTML=opts.map(([v,t])=>`<option value="${esc(v)}" ${v===sortBy?'selected':''}>${esc(t)}</option>`).join('');
+  }
+  sel.addEventListener('change',()=>{ sortBy=sel.value; render(); });
+  paintSort();
+
+  /* ---------- viewers editor: which family each person belongs to ---------- */
+  const HOPTS=[['','משפחה א'],['b','משפחה ב'],['c','משפחה ג']];
+  $('viewersBtn').onclick=()=>{
+    const list=vlist().map(v=>({...v}));
+    const draw=()=>{
+      $('sheet').innerHTML=`<button class="x" onclick="closeModal()">×</button><h3 style="font-size:22px">מי צופה?</h3>
+        <p class="note">השמות שמופיעים ב"מי ראה?", בדירוג ובסימון "ראינו". לכל משפחה יש רשימת צפייה משלה.</p>
+        <div id="vlist">${list.map((v,i)=>`<div class="vrow"><input data-i="${i}" value="${esc(v.name)}"><select data-h="${i}" style="background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 6px;font:600 13px Assistant,sans-serif">${HOPTS.map(([h,t])=>`<option value="${h}" ${(v.h||'')===h?'selected':''}>${t}</option>`).join('')}</select><label style="font-size:13px;color:var(--muted)"><input type="checkbox" data-f="${i}" ${v.f?'checked':''}> לשון נקבה</label><button class="btn small" data-del="${i}">×</button></div>`).join('')}</div>
+        <button class="btn small" id="vAdd">＋ הוספת צופה</button>
+        <div class="edit-actions"><button class="btn gold" id="vSave">שמירה</button><button class="btn" onclick="closeModal()">ביטול</button></div>`;
+      $('sheet').querySelectorAll('[data-i]').forEach(i=>i.oninput=()=>list[i.dataset.i].name=i.value);
+      $('sheet').querySelectorAll('[data-f]').forEach(i=>i.onchange=()=>list[i.dataset.f].f=i.checked);
+      $('sheet').querySelectorAll('select[data-h]').forEach(s=>s.onchange=()=>list[s.dataset.h].h=s.value);
+      $('sheet').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{list.splice(+b.dataset.del,1);draw();});
+      $('vAdd').onclick=()=>{ const used=new Set(list.map(v=>v.k)); let k; do{ k='v'+Math.random().toString(36).slice(2,6);}while(used.has(k)); list.push({k,name:'',h:list[list.length-1]?.h||''}); draw(); $('sheet').querySelector(`[data-i="${list.length-1}"]`).focus(); };
+      $('vSave').onclick=async()=>{
+        const clean=list.filter(v=>v.name.trim()).map(v=>({k:v.k,name:v.name.trim(),...(v.f?{f:true}:{}),...(v.h?{h:v.h}:{})}));
+        try{ await api('viewers',{viewers:clean}); SPACE.viewers=clean; closeModal(); toast('נשמר'); load(); }catch(e){ toast('השמירה נכשלה'); }
+      };
+    };
+    draw(); $('modal').classList.add('show');
+  };
+
+  load();
+})();
+</script>
 </body>
 </html>
