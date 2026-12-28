@@ -1651,5 +1651,23 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
   };
 })();
 </script>
+<script>
+// rating marks "seen" instantly (both saved together in the background)
+(function(){
+  const _api=api;
+  api=async function(action,payload){
+    if(action==='rate' && payload && payload.value>0){
+      const id=payload.id, k=payload.viewer, prev={...(WATCHED[id]||{})};
+      if(!prev[k]){
+        const cur={...prev,[k]:true}; WATCHED[id]=cur;
+        const c=document.querySelector('#sheet .watched [data-w="'+k+'"]'); if(c) c.setAttribute('aria-pressed','true');
+        const w=_api('watched',{id, viewers:Object.keys(cur).filter(x=>cur[x])}).catch(e=>{ WATCHED[id]=prev; if(c) c.setAttribute('aria-pressed','false'); render(); });
+        const r=await _api(action,payload); await w; return r;
+      }
+    }
+    return _api(action,payload);
+  };
+})();
+</script>
 </body>
 </html>
