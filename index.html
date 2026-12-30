@@ -1687,5 +1687,14 @@ document.getElementById('wishBtn').addEventListener('click',()=>{const b=documen
   },true);
 })();
 </script>
+<script>
+// ratings show right away: remembered from the last visit, then refreshed as soon as the first load finishes
+(function(){
+  try{ const c=JSON.parse(localStorage.getItem('kolnoa_stars')||'null'); if(c) STARS=c; }catch(e){}
+  const _l=load;
+  load=async function(){ const r=await _l.apply(this,arguments); try{ localStorage.setItem('kolnoa_stars',JSON.stringify(STARS)); }catch(e){} return r; };
+  const t=setInterval(()=>{ if(!loading){ clearInterval(t); load(); } },300);
+})();
+</script>
 </body>
 </html>
